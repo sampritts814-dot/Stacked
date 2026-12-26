@@ -182,7 +182,7 @@ app.addEventListener('change',ev=>{const t=ev.target;if('sched'in t.dataset){day
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,n=+b.dataset.n,s=+b.dataset.s,d=day(),p=prog();document.querySelector('.sheet')?.remove();
  const sure=()=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again';return false};
  const add=q=>{data.programs.push(q);data.cur=q.id};
- const copy=o=>{const t=document.getElementById('bk');t.value=JSON.stringify(o);t.select();navigator.clipboard?.writeText(t.value).catch(()=>{})};
+ const copy=o=>{const t=document.getElementById('bk');t.value=JSON.stringify(o);t.select();const no=()=>b.textContent='Select all the text in the box and copy it';navigator.clipboard?navigator.clipboard.writeText(t.value).then(()=>b.textContent='Copied ✓',no):no()};
  if(a==='wd'){const w=new Set(d.sched.wd||[]);w.has(n)?w.delete(n):w.add(n);d.sched.wd=[...w].sort()}
  if(a==='link'){data.linked=true;data.changed=Date.now();watch()}
  if(a==='recover'){for(const q of old())if(!data.programs.some(x=>x.name===q.name+' (recovered)'))add({...q,id:id(),name:q.name+' (recovered)'});msg='Recovered. Check the program list.'}
@@ -223,7 +223,7 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)re
  if(a==='pcopy')add({...JSON.parse(JSON.stringify(p)),id:id(),name:p.name+' (copy)'});
  if(a==='pex')add(example());
  if(a==='pdel'){if(data.programs.length<2){b.textContent='Keep at least one';return}if(!sure())return;data.programs=data.programs.filter(q=>q!==p);data.cur=data.programs[0].id}
- if(a==='import'){try{const x=JSON.parse(document.getElementById('bk').value);if(x.program){const q=x.program;q.id=id();q.days.forEach(y=>{y.id=id();const c=y.sched||{};y.sched={t:['week','every'].includes(c.t)?c.t:'next',n:+c.n||3,wd:[].concat(c.wd||[]).map(Number)};y.color=/^#[0-9a-f]{6}$/i.test(y.color)?y.color:COL[0];y.ex.forEach(e=>{e.log=[];e.sets=Math.min(12,Math.max(1,+e.sets||3));delete e.last;e.note=e.note||''})});add(q);msg='Program added.'}else{if(!sure())return;const u=upgrade(x);if(!u.programs[0].days||!Array.isArray(u.history))throw 0;u.history.forEach(h=>delete h.up);u.linked=data.linked;u.seen=data.seen;delete u.sent;data=u;msg='Backup restored.'}}catch(e){msg='That code is not valid. Paste the whole thing.'}}
+ if(a==='import'){try{const raw=document.getElementById('bk').value.trim();let x;try{x=JSON.parse(raw)}catch{x=JSON.parse(raw.replace(/[“”]/g,'"'))}if(x.program){const q=x.program;q.id=id();q.days.forEach(y=>{y.id=id();const c=y.sched||{};y.sched={t:['week','every'].includes(c.t)?c.t:'next',n:+c.n||3,wd:[].concat(c.wd||[]).map(Number)};y.color=/^#[0-9a-f]{6}$/i.test(y.color)?y.color:COL[0];y.ex.forEach(e=>{e.log=[];e.sets=Math.min(12,Math.max(1,+e.sets||3));delete e.last;e.note=e.note||''})});add(q);msg='Program added.'}else{if(!sure())return;const u=upgrade(x);if(!u.programs[0].days||!Array.isArray(u.history))throw 0;u.history.forEach(h=>delete h.up);u.linked=data.linked;u.seen=data.seen;delete u.sent;data=u;msg='Backup restored.'}}catch(e){msg='That code is not valid. Paste the whole thing.'}}
  save();render();
 });
 app.addEventListener('toggle',ev=>{const k=ev.target.dataset?.sec;if(k==='p')openP=ev.target.open;if(k==='s')openS=ev.target.open},true);dq.addEventListener('change',theme);save();render();connect();
